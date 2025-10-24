@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beatrice Rossi Flipbook</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .flipbook-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            aspect-ratio: 3/4;
+            perspective: 1500px;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.6s ease;
+            transform-style: preserve-3d;
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .page img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .page-counter {
+            font-size: 1.2em;
+            color: #333;
+            font-weight: bold;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            button {
+                padding: 12px 24px;
+                font-size: 0.9em;
+            }
+
+            .page-counter {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📖 Beatrice Rossi Flipbook</h1>
+        
+        <div class="flipbook-container" id="flipbook">
+            <div class="loading">Laden der Bilder...</div>
+        </div>
+
+        <div class="controls">
+            <button id="prevBtn" onclick="previousPage()">◀ Zurück</button>
+            <div class="page-counter">
+                <span id="currentPage">1</span> / <span id="totalPages">-</span>
+            </div>
+            <button id="nextBtn" onclick="nextPage()">Weiter ▶</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        let images = [];
+        let totalPages = 0;
+
+        // Automatisches Laden aller Bilder aus dem Repository
+        async function loadImages() {
+            const flipbook = document.getElementById('flipbook');
+            
+            // Liste der Bildnummern basierend auf dem Screenshot
+            const imageNumbers = [
+                '231025', '23102510', '23102511', '23102512', '23102513', 
+                '23102514', '23102515', '23102516', '23102517', '23102518',
+                '23102519', '2310252', '23102520', '23102521', '23102522',
+                '23102523', '23102524', '2310253', '23102554', '23102555'
+            ];
+
+            flipbook.innerHTML = '';
+
+            for (let num of imageNumbers) {
+                const imagePath = `BRO_Rossi_Fiona_${num}.jpg`;
+                const page = document.createElement('div');
+                page.className = 'page';
+                
+                const img = document.createElement('img');
+                img.src = imagePath;
+                img.alt = `Seite ${images.length + 1}`;
+                img.onerror = () => {
+                    console.log(`Bild nicht gefunden: ${imagePath}`);
+                };
+                
+                page.appendChild(img);
+                flipbook.appendChild(page);
+                images.push(page);
+            }
+
+            totalPages = images.length;
+            document.getElementById('totalPages').textContent = totalPages;
+
+            if (totalPages > 0) {
+                showPage(0);
+            } else {
+                flipbook.innerHTML = '<div class="loading">Keine Bilder gefunden.</div>';
+            }
+        }
+
+        function showPage(index) {
+            if (index < 0 || index >= totalPages) return;
+
+            images.forEach((page, i) => {
+                if (i === index) {
+                    page.classList.add('active');
+                } else {
+                    page.classList.remove('active');
+                }
+            });
+
+            currentPage = index;
+            document.getElementById('currentPage').textContent = currentPage + 1;
+            
+            // Fortschrittsbalken aktualisieren
+            const progress = ((currentPage + 1) / totalPages) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+
+            // Buttons aktivieren/deaktivieren
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            document.getElementById('nextBtn').disabled = currentPage === totalPages - 1;
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages - 1) {
+                showPage(currentPage + 1);
+            }
+        }
+
+        function previousPage() {
+            if (currentPage > 0) {
+                showPage(currentPage - 1);
+            }
+        }
+
+        // Tastatursteuerung
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                nextPage();
+            } else if (e.key === 'ArrowLeft') {
+                previousPage();
+            }
+        });
+
+        // Touch-Gesten für Mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                nextPage();
+            }
+            if (touchEndX > touchStartX + 50) {
+                previousPage();
+            }
+        }
+
+        // Bilder beim Laden der Seite laden
+        window.addEventListener('load', loadImages);
+    </script>
+</body>
+</html>
